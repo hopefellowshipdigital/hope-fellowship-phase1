@@ -164,13 +164,19 @@ uploaded video → a branded "nothing live right now" fallback. See
 
 ### How caching protects the YouTube quota
 
-YouTube's free tier gives 10,000 units/day; checking for a live broadcast
-costs 100 units per check. Instead of checking on every visitor's page
-load, results are cached and shared across all visitors:
+YouTube's free tier gives 10,000 units/day, and a search costs 100 of them.
+So the frequent check reads the channel's uploads and their live status
+instead (2 units), with search kept as an occasional backup. Results are
+cached and shared across all visitors:
 
-- Outside the Sunday service window: rechecked every ~20 minutes
-- During the Sunday service window (8:30–11:00 AM Jamaica time): rechecked
-  every ~2 minutes, since that's when a broadcast is expected to start
+- Outside the Sunday service window: rechecked every ~10 minutes
+- During the Sunday service window (8:00 AM–12:30 PM Jamaica time):
+  rechecked every ~1 minute
+- Backup search: every 15 minutes in the window, hourly outside it
+
+The homepage and `/watch` render per request, so they never serve an old
+saved page. Pages already open poll `/api/broadcast-status` and switch to the
+live service by themselves when it starts.
 
 See `src/config/service-windows.ts` to add future recurring services or
 adjust these durations.

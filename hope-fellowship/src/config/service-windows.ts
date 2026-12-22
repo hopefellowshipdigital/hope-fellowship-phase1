@@ -23,8 +23,10 @@ export interface ServiceWindow {
 export const serviceWindows: ServiceWindow[] = [
   {
     dayOfWeek: 0, // Sunday
-    startTime: "08:30",
-    endTime: "11:00",
+    // Wider than the 9:00 AM service itself: streams have started before
+    // 8:45 and run past 11:20, so leave room at both ends.
+    startTime: "08:00",
+    endTime: "12:30",
     label: "Sunday Worship",
   },
 ];
@@ -75,35 +77,38 @@ export function isWithinServiceWindow(now: Date = new Date()): boolean {
 /**
  * QUOTA STRATEGY
  * --------------
- * The YouTube Data API v3 free tier grants 10,000 units/day. A single
- * `search.list` call (used to detect live/upcoming broadcasts) costs 100
- * units; `videos.list`, `channels.list`, and `playlistItems.list` cost 1
- * unit each. Left unchecked, polling every visitor's page load would blow
- * through the daily quota in minutes.
+ * `search.list` costs 100 quota units; `videos.list`, `channels.list` and
+ * `playlistItems.list` cost 1 each. The free tier is 10,000 units/day.
  *
- * Instead, every YouTube request goes through Next.js's shared server-side
- * fetch cache (see src/lib/youtube/client.ts), keyed by request — not by
- * visitor. One cache entry serves every visitor until it expires. These
- * durations control how often that shared cache entry is allowed to go
- * stale and trigger a fresh API call:
+ * So the frequent check reads the channel's uploads playlist plus those
+ * videos' live status (2 units). `search.list` is only an occasional backup,
+ * for a broadcast that hasn't appeared in the uploads playlist.
  *
- *  - Outside a service window: checked infrequently, since a live
- *    broadcast outside the Sunday window would be unusual.
- *  - Inside a service window: checked much more often, since this is
- *    exactly when a broadcast is expected to start or end.
+ * Results are shared by every visitor (see src/lib/youtube/client.ts), so
+ * these durations, not traffic, set the usage. Worst case on a Sunday is
+ * roughly 5,000 units.
  */
 export const cacheDurations = {
   /** Channel ID resolution (handle → UC... ID). Essentially static. */
   channelResolution: 60 * 60 * 24 * 7, // 7 days
-  /** Latest-upload / "replay" fallback lookup. */
+  /** A single, manually-configured video's details. */
   latestVideo: 60 * 60, // 1 hour
-  /** Live/upcoming broadcast detection, outside a service window. */
-  liveCheckOutsideWindow: 60 * 20, // 20 minutes
-  /** Live/upcoming broadcast detection, inside a service window. */
-  liveCheckInsideWindow: 60 * 2, // 2 minutes
+  /** Uploads + live status, outside / inside a service window. */
+  liveCheckOutsideWindow: 60 * 10, // 10 minutes
+  liveCheckInsideWindow: 60, // 1 minute
+  /** Backup search for a live broadcast, outside / inside a window. */
+  liveSearchOutsideWindow: 60 * 60, // 1 hour
+  liveSearchInsideWindow: 60 * 15, // 15 minutes
+  /** Backup search for an upcoming broadcast. */
+  upcomingSearch: 60 * 60 * 3, // 3 hours
 } as const;
 
 /** Picks the right live-check cache duration for right now. */
 export function getLiveCheckRevalidateSeconds(now: Date = new Date()): number {
   return isWithinServiceWindow(now) ? cacheDurations.liveCheckInsideWindow : cacheDurations.liveCheckOutsideWindow;
+}
+
+/** Picks the right backup-search cache duration for right now. */
+export function getLiveSearchRevalidateSeconds(now: Date = new Date()): number {
+  return isWithinServiceWindow(now) ? cacheDurations.liveSearchInsideWindow : cacheDurations.liveSearchOutsideWindow;
 }

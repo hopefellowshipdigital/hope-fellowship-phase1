@@ -7,6 +7,16 @@ import { YouTubeApiError, YouTubeConfigError, YouTubeQuotaError } from "./errors
 
 const YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3";
 
+const REQUEST_TIMEOUT_MS = 6000;
+
+/** True when a cached response is older than twice its intended lifetime,
+ *  judged by the Date header YouTube sent with it. */
+function isOverdue(response: Response, revalidateSeconds: number): boolean {
+  const sentAt = Date.parse(response.headers.get("date") ?? "");
+  if (Number.isNaN(sentAt)) return false;
+  return Date.now() - sentAt > revalidateSeconds * 2 * 1000;
+}
+
 function getApiKey(): string {
   const key = process.env.YOUTUBE_API_KEY;
   if (!key) {
@@ -43,19 +53,37 @@ export async function youtubeGet<T>(
   }
   url.searchParams.set("key", apiKey);
 
-  let response: Response;
-  try {
-    response = await fetch(url.toString(), {
-      // Next.js Data Cache — this is what gives us quota-aware, shared
-      // (not per-visitor) caching without any extra infrastructure. See
-      // src/lib/youtube/README-caching.md for the full strategy.
+  const request = (extraHeaders?: Record<string, string>) =>
+    fetch(url.toString(), {
+      headers: extraHeaders,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      // Next.js Data Cache — shared across all visitors, not per-visitor.
       next: {
         revalidate: options.revalidateSeconds,
         tags: ["youtube", ...(options.tags ?? [])],
       },
     });
+
+  let response: Response;
+  try {
+    response = await request();
   } catch {
     throw new YouTubeApiError("Network request to YouTube Data API failed.");
+  }
+
+  // The Data Cache serves an expired entry once while it refreshes in the
+  // background. On a quiet site that entry can be weeks old, so when it's
+  // well past its lifetime, fetch a current copy now. The time-bucketed
+  // header gives that copy its own shared cache entry. If YouTube is
+  // failing, the older response is still the best thing to show.
+  if (response.ok && isOverdue(response, options.revalidateSeconds)) {
+    const bucket = Math.floor(Date.now() / (options.revalidateSeconds * 1000));
+    try {
+      const fresh = await request({ "x-cache-bucket": String(bucket) });
+      if (fresh.ok) response = fresh;
+    } catch {
+      // Keep the older response.
+    }
   }
 
   if (!response.ok) {

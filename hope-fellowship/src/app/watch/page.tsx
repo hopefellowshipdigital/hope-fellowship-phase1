@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { PageContainer } from "@/components/ui/layout-primitives";
+import { BroadcastRefresher } from "@/components/watch/broadcast-refresher";
 import { WatchHero } from "@/components/watch/watch-hero";
 import { VideoAndChatSection } from "@/components/watch/video-and-chat-section";
 import { ViewerActionBar } from "@/components/watch/viewer-action-bar";
@@ -12,11 +14,6 @@ import { getWatchPageData } from "@/lib/youtube/watch-data";
 const baseTitle = "Watch Online | Hope Fellowship Church Jamaica";
 const baseDescription =
   "Watch Hope Fellowship Church services online from Kingston, Jamaica. Join the livestream, request prayer, connect with the church and explore recent messages.";
-
-// Revalidate the page itself frequently so the Next.js page cache doesn't
-// outlive the underlying YouTube data cache (see src/lib/youtube for the
-// actual quota-aware caching strategy — this is just the page shell).
-export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { broadcast } = await getWatchPageData();
@@ -42,11 +39,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function WatchPage() {
+  // Render per request: a cached page could show last week's replay while
+  // the church is live. The YouTube data itself is still cached and shared.
+  await connection();
+
   const { broadcast, recentVideos } = await getWatchPageData();
   const isLive = broadcast.state === "live";
 
   return (
     <>
+      <BroadcastRefresher state={broadcast.state} videoId={broadcast.videoId} />
       <WatchHero broadcast={broadcast} />
 
       <div className="bg-midnight pb-4">

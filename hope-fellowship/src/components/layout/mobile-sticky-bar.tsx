@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HandHeart, MessageCircle, PlayCircle, Gift } from "lucide-react";
+import { useBroadcastStatus } from "@/components/watch/use-broadcast-status";
 import { mobileQuickActions } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
@@ -16,10 +17,12 @@ const iconMap: Record<string, typeof PlayCircle> = {
 /**
  * MobileStickyBar — persistent bottom action bar on small screens only.
  * Positioned with padding-aware page spacing (see layout.tsx) so it never
- * overlaps page content or the footer. `isLive` is resolved server-side
- * from real YouTube broadcast data (see layout.tsx) and passed down here.
+ * overlaps page content or the footer. `isLive` is the server's answer when
+ * the page was rendered; the polled status takes over once it arrives.
  */
-export function MobileStickyBar({ isLive = false }: { isLive?: boolean }) {
+export function MobileStickyBar({ isLive: initialIsLive = false }: { isLive?: boolean }) {
+  const status = useBroadcastStatus();
+  const isLive = status ? status.state === "live" : initialIsLive;
   const pathname = usePathname();
 
   return (

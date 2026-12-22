@@ -1,9 +1,14 @@
 import "server-only";
+import { cache } from "react";
 import { youtubeGet } from "./client";
 import { resolveChannelId } from "./channel";
-import { getVideoDetails, getRecentVideos } from "./videos";
+import { getRecentVideoDetails, getVideoDetails, type VideoDetails } from "./videos";
 import { manualOverride } from "@/config/broadcast";
-import { getLiveCheckRevalidateSeconds } from "@/config/service-windows";
+import {
+  cacheDurations,
+  getLiveCheckRevalidateSeconds,
+  getLiveSearchRevalidateSeconds,
+} from "@/config/service-windows";
 import type { NormalizedBroadcast } from "./types";
 
 interface SearchListResponse {
@@ -48,21 +53,61 @@ function watchUrlFor(videoId: string): string {
  */
 let lastKnownGoodBroadcast: NormalizedBroadcast | null = null;
 
-async function searchBroadcast(channelId: string, eventType: "live" | "upcoming"): Promise<string | null> {
-  const result = await youtubeGet<SearchListResponse>(
-    "search",
-    {
-      part: "id",
-      channelId,
-      eventType,
-      type: "video",
-      order: "date",
-      maxResults: "1",
-    },
-    { revalidateSeconds: getLiveCheckRevalidateSeconds(), tags: [`broadcast-${eventType}`] }
-  );
+/** A scheduled stream this long past its start time was abandoned. */
+const ABANDONED_AFTER_MS = 3 * 60 * 60 * 1000;
 
-  return result.items?.[0]?.id.videoId ?? null;
+function isGenuinelyUpcoming(video: VideoDetails): boolean {
+  if (video.liveStatus !== "upcoming" || !video.scheduledStartTime) return false;
+  return Date.parse(video.scheduledStartTime) > Date.now() - ABANDONED_AFTER_MS;
+}
+
+/**
+ * Backup lookup via search.list (100 units), for a broadcast that isn't in
+ * the uploads playlist. A failure here returns null rather than discarding
+ * the good data the cheap check already found.
+ */
+async function searchBroadcast(channelId: string, eventType: "live" | "upcoming"): Promise<VideoDetails | null> {
+  try {
+    const result = await youtubeGet<SearchListResponse>(
+      "search",
+      {
+        part: "id",
+        channelId,
+        eventType,
+        type: "video",
+        order: "date",
+        maxResults: "1",
+      },
+      {
+        revalidateSeconds: eventType === "live" ? getLiveSearchRevalidateSeconds() : cacheDurations.upcomingSearch,
+        tags: [`broadcast-${eventType}`],
+      }
+    );
+
+    const videoId = result.items?.[0]?.id.videoId;
+    // Re-check the video itself: the cached search can outlive the stream.
+    return videoId ? await getVideoDetails(videoId, getLiveCheckRevalidateSeconds()) : null;
+  } catch {
+    return null;
+  }
+}
+
+function toBroadcast(state: NormalizedBroadcast["state"], video: VideoDetails): NormalizedBroadcast {
+  return {
+    state,
+    videoId: video.videoId,
+    title: video.title,
+    description: video.description,
+    thumbnail: video.thumbnail,
+    channelTitle: video.channelTitle,
+    scheduledStartTime: video.scheduledStartTime,
+    actualStartTime: video.actualStartTime,
+    actualEndTime: video.actualEndTime,
+    watchUrl: watchUrlFor(video.videoId),
+    embedUrl: embedUrlFor(video.videoId),
+    isManualOverride: false,
+    isFallback: false,
+  };
 }
 
 /** Builds a NormalizedBroadcast from a manual override, resolving/validating
@@ -108,77 +153,28 @@ async function resolveManualOverride(): Promise<NormalizedBroadcast | null> {
 /** The real, automatic detection flow: live → upcoming → latest upload. */
 async function resolveAutoBroadcast(): Promise<NormalizedBroadcast> {
   const channelId = await resolveChannelId();
+  const recent = await getRecentVideoDetails(channelId);
 
-  const liveVideoId = await searchBroadcast(channelId, "live");
-  if (liveVideoId) {
-    const details = await getVideoDetails(liveVideoId);
-    if (details) {
-      return {
-        state: "live",
-        videoId: details.videoId,
-        title: details.title,
-        description: details.description,
-        thumbnail: details.thumbnail,
-        channelTitle: details.channelTitle,
-        scheduledStartTime: details.scheduledStartTime,
-        actualStartTime: details.actualStartTime,
-        actualEndTime: null,
-        watchUrl: watchUrlFor(details.videoId),
-        embedUrl: embedUrlFor(details.videoId),
-        isManualOverride: false,
-        isFallback: false,
-      };
-    }
-  }
+  const live = recent.find((video) => video.liveStatus === "live");
+  if (live) return toBroadcast("live", live);
 
-  const upcomingVideoId = await searchBroadcast(channelId, "upcoming");
-  if (upcomingVideoId) {
-    const details = await getVideoDetails(upcomingVideoId);
-    if (details) {
-      return {
-        state: "upcoming",
-        videoId: details.videoId,
-        title: details.title,
-        description: details.description,
-        thumbnail: details.thumbnail,
-        channelTitle: details.channelTitle,
-        scheduledStartTime: details.scheduledStartTime,
-        actualStartTime: null,
-        actualEndTime: null,
-        watchUrl: watchUrlFor(details.videoId),
-        embedUrl: embedUrlFor(details.videoId),
-        isManualOverride: false,
-        isFallback: false,
-      };
-    }
-  }
+  const [searchedLive, searchedUpcoming] = await Promise.all([
+    searchBroadcast(channelId, "live"),
+    searchBroadcast(channelId, "upcoming"),
+  ]);
+  const liveFromSearch = [searchedLive, searchedUpcoming].find((video) => video?.liveStatus === "live");
+  if (liveFromSearch) return toBroadcast("live", liveFromSearch);
 
-  // Nothing live or upcoming — fall back to the latest upload. If that
-  // upload was itself a completed livestream (has an actualEndTime),
-  // present it as a "replay"; otherwise it's just the latest message and
-  // the page shows the normal "offline" experience around it.
-  const recent = await getRecentVideos(channelId, 1);
-  const latest = recent[0];
-  if (latest) {
-    const details = await getVideoDetails(latest.videoId);
-    const wasLivestream = Boolean(details?.actualEndTime);
+  // Soonest first, in case several services are scheduled ahead.
+  const [upcoming] = [...recent, ...(searchedUpcoming ? [searchedUpcoming] : [])]
+    .filter(isGenuinelyUpcoming)
+    .sort((a, b) => Date.parse(a.scheduledStartTime ?? "") - Date.parse(b.scheduledStartTime ?? ""));
+  if (upcoming) return toBroadcast("upcoming", upcoming);
 
-    return {
-      state: wasLivestream ? "replay" : "offline",
-      videoId: latest.videoId,
-      title: latest.title,
-      description: latest.description,
-      thumbnail: latest.thumbnail,
-      channelTitle: details?.channelTitle ?? null,
-      scheduledStartTime: null,
-      actualStartTime: details?.actualStartTime ?? null,
-      actualEndTime: details?.actualEndTime ?? null,
-      watchUrl: latest.watchUrl,
-      embedUrl: embedUrlFor(latest.videoId),
-      isManualOverride: false,
-      isFallback: false,
-    };
-  }
+  // Nothing live or upcoming — show the latest finished video. A completed
+  // livestream is a "replay"; an ordinary upload is the "offline" state.
+  const latest = recent.find((video) => video.liveStatus === "none");
+  if (latest) return toBroadcast(latest.actualEndTime ? "replay" : "offline", latest);
 
   // Channel resolved fine but has no videos at all yet.
   return brandedOfflineFallback();
@@ -188,9 +184,10 @@ async function resolveAutoBroadcast(): Promise<NormalizedBroadcast> {
  * The single entry point every page should use. Resolves manual override
  * first, then falls back to real YouTube detection, then to the last
  * known-good result, then to a branded offline state — the site never
- * shows a broken or blank Watch experience.
+ * shows a broken or blank Watch experience. Wrapped in React's cache() so a
+ * layout, page and metadata share one lookup per render.
  */
-export async function getBroadcastData(): Promise<NormalizedBroadcast> {
+export const getBroadcastData = cache(async (): Promise<NormalizedBroadcast> => {
   try {
     const manual = await resolveManualOverride();
     if (manual) {
@@ -207,4 +204,4 @@ export async function getBroadcastData(): Promise<NormalizedBroadcast> {
     }
     return brandedOfflineFallback();
   }
-}
+});
