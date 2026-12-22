@@ -2,8 +2,8 @@
  * HOMEPAGE IMAGE CONFIGURATION
  * -----------------------------
  * Every homepage image reference lives here. Hope Fellowship currently
- * has one authorized photo in the project (the sanctuary/stage setup,
- * used below as `sanctuaryPhoto`). Everywhere else a real photo is
+ * has two authorized photos in the project (the sanctuary/stage setup and
+ * the church building from Molynes Road). Everywhere else a real photo is
  * genuinely needed, `recommended` documents exactly what to shoot or
  * source so a real image can drop in later — just replace the `src`
  * (or set `photo` from null to a path) and nothing else needs to change.
@@ -23,16 +23,22 @@ export interface RecommendedPhoto {
   recommended: string;
 }
 
-// The one authorized Hope Fellowship photo currently in the project.
 const sanctuaryPhoto: HomepagePhoto = {
   src: "/images/congregation.jpg",
   alt: "The Hope Fellowship Church sanctuary set up for worship",
   focalPosition: "center 35%",
 };
 
+const exteriorPhoto: HomepagePhoto = {
+  src: "/images/church-exterior.jpg",
+  alt: "The Hope Fellowship Church building on Molynes Road, with a red cross on its stone tower",
+  // Keeps the cross in view when phones crop the sides.
+  focalPosition: "64% 40%",
+};
+
 export const homepageImages = {
   hero: {
-    photo: sanctuaryPhoto,
+    photo: exteriorPhoto,
     recommended:
       "A wide, energetic shot of the congregation mid-worship — hands raised, room full, warm natural light.",
   } satisfies RecommendedPhoto,
