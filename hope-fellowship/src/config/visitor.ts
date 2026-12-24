@@ -27,7 +27,18 @@ export const visitorConfig = {
  * The homepage welcome from the pastor. The section stays hidden until
  * `message` holds his own words — never write a message on his behalf.
  */
-export const pastorWelcome: { message: string; photo: HomepagePhoto | null } = {
-  message: "",
-  photo: null,
+export const pastorWelcome: {
+  message: string;
+  photo: HomepagePhoto | null;
+  /** A recording of the same message, or "" for none. */
+  audio: string;
+} = {
+  message:
+    "You've found us! Welcome to our church, Hope Fellowship. We're happy to have you and we'd love to have you stay with us. Come feel at home, and experience the love of God and the warmth of our church family.",
+  photo: {
+    src: "/images/pastor-brodber.jpg",
+    alt: "Rev. Christopher Brodber",
+    focalPosition: "50% 30%",
+  },
+  audio: "/audio/pastor-welcome.mp3",
 };
