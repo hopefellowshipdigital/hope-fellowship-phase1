@@ -45,7 +45,7 @@ export default function ConnectPage() {
           <ContentCard className="flex flex-col gap-4">
             <h2 className="text-lg font-bold text-text">Reach Out Directly</h2>
             <p className="text-sm text-muted-text">
-              Call, WhatsApp, or email us — we&apos;d love to hear from you and help you take your
+              Call, WhatsApp, or email us. We&apos;d love to hear from you and help you take your
               next step.
             </p>
             <a

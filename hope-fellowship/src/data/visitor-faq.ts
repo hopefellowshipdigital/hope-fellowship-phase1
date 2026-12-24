@@ -1,3 +1,5 @@
+import { visitorConfig } from "@/config/visitor";
+
 export interface VisitorFaqItem {
   question: string;
   answer: string;
@@ -19,11 +21,11 @@ export const visitorFaqItems: VisitorFaqItem[] = [
   {
     question: "Can I watch the service online?",
     answer:
-      "Yes — you can watch online any time. Visit the Watch page for the latest message and service information.",
+      "Yes, you can watch online any time. Visit the Watch page for the latest message and service information.",
   },
   {
     question: "How can I contact the church?",
-    answer: "You can call, email, or visit our Contact page — we'd love to hear from you.",
+    answer: "You can call, email, or visit our Contact page. We'd love to hear from you.",
   },
   {
     question: "Where can I learn about ministries?",
@@ -31,10 +33,14 @@ export const visitorFaqItems: VisitorFaqItem[] = [
   },
   {
     question: "How can I request prayer?",
-    answer: "Visit our Prayer page any time — our prayer team is here for you.",
+    answer: "Visit our Prayer page any time. Our prayer team is here for you.",
   },
   {
-    question: "How can I ask about children, parking or accessibility?",
+    question: "Is there parking?",
+    answer: visitorConfig.parkingInformation,
+  },
+  {
+    question: "How can I ask about children or accessibility?",
     answer: "Please contact the church team before your visit so they can provide the latest guidance.",
   },
 ];

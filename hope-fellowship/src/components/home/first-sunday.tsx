@@ -12,7 +12,6 @@ const steps = [
     title: "You arrive",
     body: sentences(
       `Come to ${siteConfig.address} before ${visitorConfig.serviceTime}.`,
-      visitorConfig.dressGuidance,
       visitorConfig.parkingInformation,
       visitorConfig.arrivalGuidance
     ),

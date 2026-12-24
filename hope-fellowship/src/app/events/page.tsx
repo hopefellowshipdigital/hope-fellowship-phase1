@@ -13,7 +13,7 @@ export default function EventsPage() {
       <SimplePageHero
         eyebrow="Events"
         title="What's Happening"
-        description="Upcoming services, programmes and community events at Hope Fellowship — announced here as they're scheduled."
+        description="Upcoming services, programmes and community events at Hope Fellowship, announced here as they're scheduled."
       />
 
       <UpcomingEventsSection />

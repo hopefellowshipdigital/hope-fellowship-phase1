@@ -9,7 +9,7 @@ export function WelcomeIntroduction() {
             You Are Welcome Here
           </h2>
           <p className="mt-4 text-base text-muted-text sm:text-lg">
-            First-time visitors are always welcome at Hope Fellowship — there&apos;s no need to
+            First-time visitors are always welcome at Hope Fellowship. There&apos;s no need to
             register before you come, and there&apos;s no pressure once you&apos;re here. Our
             church team is glad to help you know what to expect before you arrive, and if
             you&apos;d rather ease in gently, you&apos;re welcome to worship with us online first.

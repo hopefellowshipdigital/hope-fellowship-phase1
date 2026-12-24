@@ -16,7 +16,7 @@ export default function SermonsPage() {
       <SimplePageHero
         eyebrow="Sermon Library"
         title="Watch & Revisit the Word"
-        description="Catch up on past messages from Hope Fellowship. Our full sermon library is on its way — in the meantime, find our messages on YouTube."
+        description="Catch up on past messages from Hope Fellowship. Our full sermon library is on its way. In the meantime, find our messages on YouTube."
       />
 
       <PageContainer as="section" className="py-14 sm:py-16">

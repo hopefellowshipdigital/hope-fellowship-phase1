@@ -14,13 +14,13 @@ export const visitorConfig = {
   serviceTime: "9:00 AM",
   registrationRequired: false,
   arrivalGuidance: "",
-  parkingInformation: "",
+  parkingInformation: "Parking is available on the church grounds.",
   publicTransportInformation: "",
   childrenInformation: "",
   accessibilityInformation: "",
   /** About how long the service runs, as a full sentence. */
   serviceLength: "",
-  dressGuidance: "Come as you are — there's no dress code.",
+  dressGuidance: "Come as you are.",
 };
 
 /**

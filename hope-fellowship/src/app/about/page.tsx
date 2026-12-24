@@ -28,7 +28,7 @@ export default function AboutPage() {
           <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-6 shadow-sm">
             <h2 className="text-base font-bold text-text">Our Leadership</h2>
             <p className="mt-2 text-sm text-muted-text">
-              {siteConfig.pastorName} — Senior Pastor
+              {siteConfig.pastorName}, Senior Pastor
             </p>
           </div>
         </div>

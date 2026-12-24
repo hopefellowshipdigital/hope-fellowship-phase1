@@ -15,7 +15,7 @@ export function VisitorAssistanceCard() {
             Would You Like Assistance Before Your Visit?
           </h2>
           <p className="max-w-md text-sm text-muted-text sm:text-base">
-            Our church team is happy to answer any questions before you come — reach out any way
+            Our church team is happy to answer any questions before you come. Reach out any way
             that&apos;s easiest for you.
           </p>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">

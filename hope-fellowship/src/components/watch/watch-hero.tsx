@@ -13,7 +13,7 @@ const stateCopy = {
   offline: {
     heading: "Worship With Us From Anywhere",
     description:
-      "Join Hope Fellowship for worship, the Word, and community — wherever you are. Watch our latest message below, or visit our YouTube channel for more.",
+      "Join Hope Fellowship for worship, the Word, and community, wherever you are. Watch our latest message below, or visit our YouTube channel for more.",
   },
   upcoming: {
     heading: "Join Our Next Service",

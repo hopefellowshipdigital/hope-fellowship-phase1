@@ -9,7 +9,7 @@ export const serviceInfoCards: ServiceInfoCardData[] = [
   {
     id: "sunday-worship",
     title: "Sunday Worship",
-    description: `${siteConfig.serviceTime} — join us in person or online.`,
+    description: `${siteConfig.serviceTime}. Join us in person or online.`,
     icon: "clock",
     actionLabel: "Plan Your Visit",
     actionHref: "/new-here",

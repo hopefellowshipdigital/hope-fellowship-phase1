@@ -77,7 +77,7 @@ export function VisitHero({
 
             {showRegistrationNote && (
               <p className="mt-4 text-sm text-white/60">
-                No registration required — you&apos;re welcome to simply come.
+                No registration required. You&apos;re welcome to simply come.
               </p>
             )}
           </div>

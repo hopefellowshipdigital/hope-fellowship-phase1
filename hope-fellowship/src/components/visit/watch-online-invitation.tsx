@@ -7,8 +7,8 @@ import { siteConfig } from "@/config/site";
 
 const stateCopy = {
   offline: "Prefer to experience a service online first? Watch our latest message any time.",
-  upcoming: "Our next service is coming up soon — join us online when it begins.",
-  live: "We're live right now — join the service online this moment.",
+  upcoming: "Our next service is coming up soon. Join us online when it begins.",
+  live: "We're live right now. Join the service online this moment.",
   replay: "Missed the live service? Watch the replay whenever it suits you.",
 } as const;
 
