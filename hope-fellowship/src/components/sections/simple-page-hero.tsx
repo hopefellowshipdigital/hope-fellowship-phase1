@@ -17,7 +17,7 @@ export function SimplePageHero({ eyebrow, title, description, children }: Simple
   return (
     <section className="bg-primary py-16 text-primary-foreground sm:py-20">
       <PageContainer>
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-butter">{eyebrow}</p>
         <h1 className="mt-3 max-w-2xl text-4xl font-extrabold sm:text-5xl">{title}</h1>
         <p className="mt-4 max-w-xl text-base text-primary-foreground/80 sm:text-lg">
           {description}

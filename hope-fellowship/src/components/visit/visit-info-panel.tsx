@@ -18,7 +18,7 @@ export function VisitInfoPanel() {
       <PageContainer>
         <div className="flex flex-col gap-6 rounded-[var(--radius-lg)] bg-ivory px-6 py-7 shadow-md sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-dark">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
               Quick Visit Information
             </p>
             <p className="mt-1.5 inline-flex items-center gap-2 text-xl font-bold text-primary sm:text-2xl">

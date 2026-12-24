@@ -1,102 +1,64 @@
-import { ArrowRight, Clock, MapPin } from "lucide-react";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/buttons";
+import Image from "next/image";
+import { PrimaryButton } from "@/components/ui/buttons";
 import { LiveStatusBadge } from "@/components/ui/live-status-badge";
-import { PhotoSlot } from "@/components/ui/photo-slot";
 import { homepageImages } from "@/data/homepage-images";
-import { siteConfig } from "@/config/site";
 import type { NormalizedBroadcast } from "@/lib/youtube/types";
 
+/**
+ * CinematicHero — the church in daylight. On phones the photo sits above
+ * the headline so the cross stays clear; from `md` up it fills the panel.
+ */
 export function CinematicHero({ broadcast }: { broadcast: NormalizedBroadcast }) {
   const isLive = broadcast.state === "live";
-  const schedule = siteConfig.serviceSchedule[0];
-  const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.address)}`;
+  const { photo } = homepageImages.hero;
 
   return (
-    <section className="relative overflow-hidden bg-midnight">
-      <PhotoSlot
-        {...homepageImages.hero}
-        priority
-        className="absolute inset-0 h-full w-full"
-        sizes="100vw"
-      />
+    <div className="panel-gutter">
+      <section
+        aria-label="Welcome"
+        className="panel relative flex min-h-[42rem] flex-col justify-end overflow-hidden bg-midnight !pb-6 text-white md:min-h-[clamp(36rem,52vw,47.5rem)] md:!pb-[clamp(1.5rem,4vw,3.75rem)]"
+      >
+        <div className="absolute inset-x-0 top-0 h-[26rem] md:h-full">
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: photo.focalPosition }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-midnight md:from-38% md:via-midnight/80 md:via-78% md:to-midnight/95" />
+        </div>
 
-      {/* Layered overlay: darkest at the top (for header legibility) and
-          along the left/bottom (for text legibility), lighter toward the
-          right so the photo itself still reads. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-midnight/80 via-midnight/35 to-midnight/55" />
-      <div className="absolute inset-0 bg-gradient-to-r from-midnight/85 via-midnight/40 to-transparent" />
-
-      <div className="relative flex min-h-[560px] items-end pb-16 pt-16 sm:min-h-[640px] sm:pb-20 sm:pt-20 lg:min-h-[700px]">
-        <div className="section-container">
-          <div className="max-w-xl text-left">
-            {isLive ? (
+        <div className="relative">
+          {isLive && (
+            <div className="mb-5">
               <LiveStatusBadge status="live" />
-            ) : (
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent sm:text-sm">
-                Welcome to Hope Fellowship
-              </p>
-            )}
-
-            <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl lg:text-[3.4rem]">
-              {isLive ? "We're Live — Join Us Now." : "Hope Lives Here."}
-            </h1>
-
-            <p className="mt-3 text-base font-semibold text-white/90 sm:text-lg">
-              {isLive ? "The service is happening right now." : "Come worship, connect and grow with us."}
-            </p>
-
-            <p className="mt-4 max-w-md text-sm text-white/75 sm:text-base">
+            </div>
+          )}
+          <h1 className="text-[clamp(3.5rem,9.4vw,8.75rem)] font-extrabold leading-[0.9] tracking-[-0.035em]">
+            {isLive ? "We're live now." : "Hope Lives Here."}
+          </h1>
+          <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <p className="text-lg font-medium md:text-[1.375rem]">
               {isLive
-                ? "Wherever you are, you're part of the service. Watch, worship and connect with us right now."
-                : "Experience a welcoming community where faith is strengthened, lives are transformed and everyone has a place to belong."}
+                ? "The service is happening right now. Join us from wherever you are."
+                : "Come worship, connect and grow with us."}
             </p>
-
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              {isLive ? (
-                <>
-                  <PrimaryButton href="/watch">Watch Live</PrimaryButton>
-                  <SecondaryButton href="/prayer" className="border-white/40 text-white hover:border-white/70">
-                    Request Prayer
-                  </SecondaryButton>
-                </>
-              ) : (
-                <>
-                  <PrimaryButton href="/plan-your-visit">Plan Your Visit</PrimaryButton>
-                  <SecondaryButton href="/watch" className="border-white/40 text-white hover:border-white/70">
-                    Watch Online
-                  </SecondaryButton>
-                </>
-              )}
-            </div>
-
-            <div className="mt-6 flex flex-col gap-2 text-sm text-white/70 sm:flex-row sm:items-center sm:gap-5">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
-                {schedule.label} · {schedule.time}
-              </span>
-              <a
-                href={directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-white"
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <PrimaryButton href={isLive ? "/watch" : "/plan-your-visit"} className="px-5 py-4 md:px-7">
+                {isLive ? "Watch live" : "Plan your visit"}
+              </PrimaryButton>
+              <PrimaryButton
+                href={isLive ? "/prayer" : "/watch"}
+                className="bg-white px-5 py-4 text-midnight hover:bg-sand md:px-7"
               >
-                <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
-                23 Molynes Road, Kingston
-              </a>
+                {isLive ? "Request prayer" : "Watch online"}
+              </PrimaryButton>
             </div>
-
-            {!isLive && (
-              <a
-                href="/new-here"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white/85 underline-offset-4 hover:text-accent hover:underline"
-              >
-                New here? We would love to welcome you.
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

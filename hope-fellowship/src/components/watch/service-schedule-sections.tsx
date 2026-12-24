@@ -12,7 +12,7 @@ export function NextServiceInfo() {
   return (
     <section className="bg-muted/60 py-14 sm:py-16" aria-labelledby="next-service-heading">
       <PageContainer className="flex flex-col items-center gap-4 text-center">
-        <p id="next-service-heading" className="text-xs font-bold uppercase tracking-[0.18em] text-accent-dark">
+        <p id="next-service-heading" className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
           Join Us Next Time
         </p>
         <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-2xl font-bold text-primary sm:text-3xl">

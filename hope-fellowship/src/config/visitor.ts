@@ -1,3 +1,5 @@
+import type { HomepagePhoto } from "@/data/homepage-images";
+
 /**
  * VISITOR CONFIGURATION
  * -----------------------
@@ -16,5 +18,16 @@ export const visitorConfig = {
   publicTransportInformation: "",
   childrenInformation: "",
   accessibilityInformation: "",
+  /** About how long the service runs, as a full sentence. */
+  serviceLength: "",
   dressGuidance: "Come as you are — there's no dress code.",
+};
+
+/**
+ * The homepage welcome from the pastor. The section stays hidden until
+ * `message` holds his own words — never write a message on his behalf.
+ */
+export const pastorWelcome: { message: string; photo: HomepagePhoto | null } = {
+  message: "",
+  photo: null,
 };

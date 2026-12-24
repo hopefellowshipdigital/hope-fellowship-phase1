@@ -18,7 +18,7 @@ type LinkOrButtonProps =
       });
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold text-sm sm:text-base transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-2xl font-bold text-base transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:pointer-events-none";
 
 /**
  * PrimaryButton — the main call-to-action style (solid gold on navy or
@@ -29,7 +29,7 @@ export function PrimaryButton(props: LinkOrButtonProps) {
   const { children, className, ...rest } = props;
   const classes = cn(
     base,
-    "bg-accent text-accent-foreground px-6 py-3 shadow-md hover:bg-accent-dark",
+    "bg-accent text-accent-foreground px-6 py-3.5 hover:bg-accent-dark",
     className
   );
 

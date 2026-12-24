@@ -13,23 +13,25 @@
   /* Core palette */
   --color-primary: #04529a; /* official Hope Fellowship blue, from logo */
   --color-primary-dark: #033764;
-  --color-midnight: #071b30; /* deep immersive navy for dark sections */
+  --color-midnight: #0e2a4a; /* deep navy: text and dark panels */
   --color-primary-foreground: #ffffff;
 
-  --color-accent: #f6d332; /* official Hope Fellowship gold/sun, from logo */
-  --color-accent-dark: #d9b312;
-  --color-accent-foreground: #201804;
+  --color-accent: #f9b21d; /* marigold, from the church building's walls */
+  --color-accent-dark: #e39c05; /* hover state for accent fills, not for text */
+  --color-accent-foreground: #0e2a4a;
 
-  --color-background: #fbf7f0; /* soft cream */
+  --color-background: #ffffff;
   --color-surface: #ffffff;
-  --color-ivory: #fffbf3; /* warm white, slightly richer than surface */
-  --color-muted: #f1ebdd;
-  --color-sand: #e9decb; /* muted stone/sand for section variety */
+  --color-ivory: #fff3d6; /* pale marigold */
+  --color-muted: #eaf2fa;
+  --color-sand: #d5e6f5; /* light sky blue, for panels */
+  --color-butter: #ffe3a3; /* light marigold, for panels */
+  --color-brick: #c5432e; /* the red of the building's cross */
 
-  --color-text: #1c2430;
+  --color-text: #0e2a4a;
   --color-charcoal: #2a2723;
-  --color-muted-text: #5b6472;
-  --color-border: #e2e0d8;
+  --color-muted-text: #4a5d73;
+  --color-border: #d6e1ec;
 
   --color-success: #1f7a4d;
   --color-warning: #b8791b;
@@ -39,8 +41,8 @@
   /* Layout */
   --container-width: 1200px;
   --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.25rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.75rem;
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(15, 42, 67, 0.06);
@@ -63,6 +65,8 @@
   --color-ivory: var(--color-ivory);
   --color-muted: var(--color-muted);
   --color-sand: var(--color-sand);
+  --color-butter: var(--color-butter);
+  --color-brick: var(--color-brick);
 
   --color-text: var(--color-text);
   --color-charcoal: var(--color-charcoal);
@@ -78,8 +82,8 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
 
-  --font-sans: "Inter";
-  --font-display: "Manrope";
+  --font-sans: "Figtree";
+  --font-display: "Bricolage Grotesque";
   --font-serif-accent: "Lora";
 }
 
@@ -112,14 +116,16 @@ body {
   overflow-x: hidden;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
-  letter-spacing: -0.01em;
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display), var(--font-sans), ui-sans-serif, sans-serif;
+    letter-spacing: -0.02em;
+  }
 }
 
 /* Refined serif accent — used sparingly for short quotations or scripture
@@ -129,11 +135,12 @@ h6 {
   font-style: italic;
 }
 
-/* Visible focus ring everywhere — never suppressed. */
+/* Visible focus ring everywhere — never suppressed. Navy plus white, so it
+   shows on every panel colour. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-midnight);
   outline-offset: 2px;
-  border-radius: 4px;
+  box-shadow: 0 0 0 2px #ffffff;
 }
 
 /* Skip-to-content link */
@@ -166,6 +173,31 @@ h6 {
   .section-container {
     padding-inline: 2rem;
   }
+}
+
+/* Homepage layout: near-full-width rounded panels on a white page, with
+   open sections between them. */
+.panel-gutter {
+  padding-inline: clamp(0.625rem, 1.6vw, 1.5rem);
+}
+
+.panel {
+  border-radius: clamp(1.375rem, 2.4vw, 2.125rem);
+  padding: clamp(2.25rem, 5vw, 4.75rem) clamp(1.25rem, 4vw, 3.75rem);
+}
+
+.open-section {
+  max-width: 85rem;
+  margin-inline: auto;
+  padding: clamp(4.5rem, 9vw, 8.5rem) clamp(1.25rem, 3.4vw, 3rem);
+}
+
+.display-heading {
+  font-weight: 800;
+  font-size: clamp(2.625rem, 5vw, 4.625rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
 }
 
 /* Prevent body scroll while the mobile menu is open */

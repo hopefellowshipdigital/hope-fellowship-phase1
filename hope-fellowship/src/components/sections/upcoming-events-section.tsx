@@ -59,7 +59,7 @@ export function UpcomingEventsSection() {
           </>
         ) : (
           <div className="flex flex-col items-center gap-5 rounded-[var(--radius-lg)] border border-border bg-surface px-6 py-14 text-center shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-accent-dark">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
               What&apos;s Happening
             </p>
             <h2 id="events-heading" className="max-w-xl text-3xl font-bold text-text sm:text-4xl">

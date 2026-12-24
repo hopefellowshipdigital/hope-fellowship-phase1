@@ -1,7 +1,4 @@
-import { PrimaryButton, SecondaryButton } from "@/components/ui/buttons";
-import { PageContainer } from "@/components/ui/layout-primitives";
-import { PhotoSlot } from "@/components/ui/photo-slot";
-import { homepageImages } from "@/data/homepage-images";
+import { PrimaryButton } from "@/components/ui/buttons";
 
 interface FinalInvitationProps {
   heading?: string;
@@ -20,30 +17,35 @@ interface FinalInvitationProps {
  * Your Visit" on the page that already is Plan Your Visit).
  */
 export function FinalInvitation({
-  heading = "There Is a Place for You at Hope Fellowship.",
+  heading = "There is a place for you here.",
   description = "Whether you're joining us in person or online, we would love to connect with you.",
-  primaryLabel = "Plan Your Visit",
+  primaryLabel = "Plan your visit",
   primaryHref = "/plan-your-visit",
-  secondaryLabel = "Connect With Us",
+  secondaryLabel = "Connect with us",
   secondaryHref = "/connect",
 }: FinalInvitationProps) {
   return (
-    <section className="relative overflow-hidden bg-midnight py-24 text-white sm:py-32" aria-labelledby="final-invitation-heading">
-      <PhotoSlot {...homepageImages.finalInvitation} className="absolute inset-0 h-full w-full opacity-25" sizes="100vw" />
-      <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/85 to-midnight/70" />
-
-      <PageContainer className="relative text-center">
-        <h2 id="final-invitation-heading" className="mx-auto max-w-2xl text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+    <div className="panel-gutter pb-[clamp(0.625rem,1.6vw,1.5rem)]">
+      <section
+        className="panel bg-accent !py-[clamp(3.5rem,8vw,7.5rem)] text-midnight"
+        aria-labelledby="final-invitation-heading"
+      >
+        <h2
+          id="final-invitation-heading"
+          className="max-w-[12em] text-[clamp(3rem,7.4vw,7rem)] font-extrabold leading-[0.92] tracking-[-0.035em]"
+        >
           {heading}
         </h2>
-        <p className="mx-auto mt-4 max-w-md text-base text-white/75 sm:text-lg">{description}</p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <PrimaryButton href={primaryHref}>{primaryLabel}</PrimaryButton>
-          <SecondaryButton href={secondaryHref} className="border-white/30 text-white hover:border-white/60">
+        {description && <p className="mt-6 max-w-[34em] text-lg font-medium md:text-xl">{description}</p>}
+        <div className="mt-9 flex flex-wrap gap-3">
+          <PrimaryButton href={primaryHref} className="bg-midnight px-7 py-4 text-white hover:bg-primary">
+            {primaryLabel}
+          </PrimaryButton>
+          <PrimaryButton href={secondaryHref} className="bg-white px-7 py-4 text-midnight hover:bg-sand">
             {secondaryLabel}
-          </SecondaryButton>
+          </PrimaryButton>
         </div>
-      </PageContainer>
-    </section>
+      </section>
+    </div>
   );
 }

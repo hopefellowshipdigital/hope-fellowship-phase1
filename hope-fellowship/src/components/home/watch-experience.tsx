@@ -1,117 +1,116 @@
-import { PlayCircle } from "lucide-react";
-import { PrimaryButton, SecondaryButton, TextButton } from "@/components/ui/buttons";
-import { PageContainer } from "@/components/ui/layout-primitives";
+import Link from "next/link";
+import { Play } from "lucide-react";
+import { PrimaryButton } from "@/components/ui/buttons";
 import { LiveStatusBadge } from "@/components/ui/live-status-badge";
-import { ShareButton } from "@/components/ui/share-button";
+import { PhotoSlot } from "@/components/ui/photo-slot";
 import { siteConfig } from "@/config/site";
-import type { NormalizedBroadcast } from "@/lib/youtube/types";
+import { homepageImages } from "@/data/homepage-images";
+import { formatJamaicaDateTime, formatShortDate } from "@/lib/datetime";
+import type { NormalizedBroadcast, VideoSummary } from "@/lib/youtube/types";
 
-const stateContent = {
-  offline: {
-    heading: "Worship With Us From Anywhere",
-    copy: "Can't make it in person? Catch up on our latest message, or visit our YouTube channel for more.",
-    mediaLabel: "Watch our latest message",
-  },
-  upcoming: {
-    heading: "Join Our Next Service",
-    copy: "Our next service is coming up soon — join us online when it begins.",
-    mediaLabel: "Our next service will begin soon",
-  },
-  live: {
-    heading: "We're Live — Join the Service Now",
-    copy: "Wherever you are, you're part of the service. Join us right now.",
-    mediaLabel: "We're live right now",
-  },
-  replay: {
-    heading: "Watch the Service Replay",
-    copy: "Missed it live? Watch the replay whenever it suits you.",
-    mediaLabel: "Replay available now",
-  },
+const headings = {
+  offline: "Church, wherever you are.",
+  replay: "Church, wherever you are.",
+  upcoming: "Join our next service.",
+  live: "We're live right now.",
 } as const;
 
 interface WatchExperienceProps {
   broadcast: NormalizedBroadcast;
+  recentVideos: VideoSummary[];
 }
 
-export function WatchExperience({ broadcast }: WatchExperienceProps) {
+/** Up to three recent videos, without the featured one or same-titled re-uploads. */
+function pickOthers(broadcast: NormalizedBroadcast, videos: VideoSummary[]): VideoSummary[] {
+  const seen = new Set([broadcast.title?.trim().toLowerCase()]);
+  return videos
+    .filter((video) => {
+      const title = video.title.trim().toLowerCase();
+      if (video.videoId === broadcast.videoId || seen.has(title)) return false;
+      seen.add(title);
+      return true;
+    })
+    .slice(0, 3);
+}
+
+export function WatchExperience({ broadcast, recentVideos }: WatchExperienceProps) {
   const { state, title, thumbnail } = broadcast;
-  const content = stateContent[state];
-  const mediaLabel = title && (state === "live" || state === "replay") ? title : content.mediaLabel;
+  const others = pickOthers(broadcast, recentVideos);
+  const date =
+    state === "upcoming" && broadcast.scheduledStartTime
+      ? formatJamaicaDateTime(broadcast.scheduledStartTime)
+      : state === "replay" && broadcast.actualStartTime
+        ? formatShortDate(broadcast.actualStartTime)
+        : null;
+  const mediaTitle = title ?? "Hope Fellowship Worship Service";
 
   return (
-    <section className="relative overflow-hidden bg-midnight py-20 text-white sm:py-28" aria-labelledby="watch-heading">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(246,211,50,0.10),_transparent_55%)]" />
-
-      <PageContainer className="relative">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent sm:text-sm">
-              Watch Online
-            </p>
-            <h2 id="watch-heading" className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">
-              {content.heading}
-            </h2>
-            <p className="mt-4 max-w-md text-base text-white/70 sm:text-lg">{content.copy}</p>
-
-            {state === "live" ? (
-              <>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <PrimaryButton href="/watch">Watch Live</PrimaryButton>
-                  <SecondaryButton href="/give" className="border-white/30 text-white hover:border-white/60">
-                    Give
-                  </SecondaryButton>
-                </div>
-                <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-                  <TextButton href="/connect" className="text-white hover:text-accent">
-                    Connect
-                  </TextButton>
-                  <TextButton href="/prayer" className="text-white hover:text-accent">
-                    Request Prayer
-                  </TextButton>
-                </div>
-              </>
-            ) : (
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <PrimaryButton href="/watch">
-                  {state === "replay" ? "Watch Replay" : state === "upcoming" ? "Watch Online" : "Latest Message"}
-                </PrimaryButton>
-                <SecondaryButton
-                  href={siteConfig.social.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="border-white/30 text-white hover:border-white/60"
-                >
-                  Visit Our YouTube Channel
-                </SecondaryButton>
-              </div>
-            )}
+    <div className="panel-gutter mt-[clamp(4.5rem,9vw,8.5rem)]">
+      <section className="panel bg-primary text-white" aria-labelledby="watch-heading">
+        {state === "live" && (
+          <div className="mb-5">
+            <LiveStatusBadge status="live" />
           </div>
+        )}
+        <h2 id="watch-heading" className="display-heading md:!text-[clamp(3.25rem,5.6vw,5.25rem)]">
+          {headings[state]}
+        </h2>
 
-          <div className="rounded-[var(--radius-lg)] border border-white/10 bg-white/[0.04] p-4 sm:p-5">
-            <div className="relative flex aspect-video w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-[var(--radius-md)] border border-white/10 bg-black/30 text-white/60">
+        <div className="mt-[clamp(1.75rem,3.4vw,3.25rem)] grid gap-[clamp(1.75rem,3.4vw,3.25rem)] lg:grid-cols-[1.7fr_1fr]">
+          <Link href="/watch" className="group block rounded-3xl">
+            <span className="relative block aspect-video overflow-hidden rounded-3xl bg-midnight">
               {thumbnail ? (
                 // eslint-disable-next-line @next/next/no-img-element -- external YouTube CDN thumbnail
-                <img src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
-              ) : null}
-              <PlayCircle className="relative h-12 w-12" aria-hidden="true" />
-              <span className="relative text-sm font-medium">{mediaLabel}</span>
-            </div>
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-white/90">
-                {title && (state === "live" || state === "replay") ? title : "Hope Fellowship Worship Service"}
-              </p>
-              <div className="flex items-center gap-3">
-                {state === "live" && <LiveStatusBadge status="live" />}
-                <ShareButton
-                  title="Hope Fellowship Worship Service"
-                  url={`${siteConfig.url}/watch`}
-                  className="text-white/60 hover:bg-white/10 hover:text-white"
+                <img src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <PhotoSlot
+                  {...homepageImages.ministries}
+                  className="absolute inset-0"
+                  sizes="(min-width: 1024px) 60vw, 100vw"
                 />
-              </div>
-            </div>
+              )}
+              <span
+                aria-hidden="true"
+                className="absolute bottom-4 left-4 grid h-16 w-16 place-items-center rounded-2xl bg-accent text-midnight transition-colors group-hover:bg-white md:bottom-6 md:left-6 md:h-20 md:w-20"
+              >
+                <Play className="h-7 w-7 fill-current md:h-8 md:w-8" />
+              </span>
+            </span>
+            <span className="mt-5 block text-[clamp(1.375rem,2vw,1.75rem)] font-bold leading-tight group-hover:underline">
+              {mediaTitle}
+            </span>
+            {date && <span className="mt-1.5 block text-sand">{date}</span>}
+          </Link>
+
+          <div className="flex flex-col items-start">
+            {others.length > 0 && (
+              <ul className="mb-7 w-full divide-y divide-white/35">
+                {others.map((video) => (
+                  <li key={video.videoId} className="py-5 first:pt-0">
+                    <a
+                      href={video.watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block rounded-lg hover:underline"
+                    >
+                      <span className="line-clamp-3 text-xl font-bold leading-snug">{video.title}</span>
+                      <span className="mt-1 block text-sand">{formatShortDate(video.publishedAt)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <PrimaryButton
+              href={siteConfig.social.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white px-7 py-4 text-midnight hover:bg-sand"
+            >
+              Subscribe on YouTube
+            </PrimaryButton>
           </div>
         </div>
-      </PageContainer>
-    </section>
+      </section>
+    </div>
   );
 }

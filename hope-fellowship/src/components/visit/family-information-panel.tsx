@@ -13,7 +13,7 @@ export function FamilyInformationPanel() {
             <Baby className="h-7 w-7" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-dark sm:text-sm">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary sm:text-sm">
               Families & Children
             </p>
             <h2 id="family-info-heading" className="mt-2 text-2xl font-bold text-text sm:text-3xl">

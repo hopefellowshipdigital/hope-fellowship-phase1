@@ -69,7 +69,7 @@ export function MobileNavigation() {
         aria-expanded={open}
         aria-controls="mobile-menu-panel"
         aria-label="Open menu"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-primary-foreground transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-midnight text-white transition-colors hover:bg-primary"
       >
         <Menu className="h-6 w-6" aria-hidden="true" />
       </button>
@@ -90,7 +90,7 @@ export function MobileNavigation() {
         aria-modal="true"
         aria-label="Mobile navigation"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-[85%] max-w-sm flex-col bg-primary text-primary-foreground shadow-lg transition-transform duration-200",
+          "fixed inset-y-0 right-0 z-50 flex w-[85%] max-w-sm flex-col bg-midnight text-primary-foreground shadow-lg transition-transform duration-200",
           open ? "translate-x-0" : "translate-x-full"
         )}
       >
@@ -115,7 +115,7 @@ export function MobileNavigation() {
         <div className="flex-1 overflow-y-auto">
           <div className="px-3 pt-4">
             <Link
-              href="/new-here"
+              href="/plan-your-visit"
               onClick={() => setOpen(false)}
               className="block rounded-xl bg-accent px-4 py-3.5 text-center text-base font-bold text-accent-foreground transition-colors hover:bg-accent-dark focus-visible:outline-2 focus-visible:outline-offset-2"
             >

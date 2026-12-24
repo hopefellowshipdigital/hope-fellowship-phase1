@@ -5,13 +5,12 @@ import { SundayInfoPanel } from "@/components/home/sunday-info-panel";
 import { WelcomeStory } from "@/components/home/welcome-story";
 import { WatchExperience } from "@/components/home/watch-experience";
 import { NextStepMosaic } from "@/components/home/next-step-mosaic";
-import { FeaturedMessage } from "@/components/home/featured-message";
-import { TransformationStory } from "@/components/home/transformation-story";
-import { ChurchLifeSection } from "@/components/home/church-life-section";
+import { FirstSunday } from "@/components/home/first-sunday";
+import { PastorWelcome } from "@/components/home/pastor-welcome";
 import { FinalInvitation } from "@/components/home/final-invitation";
 import { BroadcastRefresher } from "@/components/watch/broadcast-refresher";
 import { Reveal } from "@/components/ui/reveal";
-import { getBroadcastData } from "@/lib/youtube";
+import { getWatchPageData } from "@/lib/youtube/watch-data";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -25,7 +24,7 @@ export default async function HomePage() {
   // Fetched once here and passed down, so the homepage never issues more
   // than one YouTube-derived data request per render, however many
   // sections end up reflecting it.
-  const broadcast = await getBroadcastData();
+  const { broadcast, recentVideos } = await getWatchPageData();
 
   return (
     <>
@@ -35,17 +34,12 @@ export default async function HomePage() {
       <Reveal>
         <WelcomeStory />
       </Reveal>
-      <WatchExperience broadcast={broadcast} />
+      <FirstSunday />
+      <PastorWelcome />
+      <WatchExperience broadcast={broadcast} recentVideos={recentVideos} />
       <Reveal>
         <NextStepMosaic />
       </Reveal>
-      <Reveal>
-        <FeaturedMessage />
-      </Reveal>
-      <Reveal>
-        <TransformationStory />
-      </Reveal>
-      <ChurchLifeSection />
       <FinalInvitation />
     </>
   );
