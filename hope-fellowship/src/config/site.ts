@@ -16,7 +16,7 @@ export const siteConfig = {
   title: "Hope Fellowship Church Jamaica",
   description:
     "Connect with Hope Fellowship Church in Jamaica. Watch online, plan your visit, explore upcoming events and take your next step in faith.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://hope-fellowship-church.netlify.app",
 
   pastorName: "Rev. Christopher Brodber",
   serviceTime: "Sundays at 9:00 AM",

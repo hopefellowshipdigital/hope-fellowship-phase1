@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
   robots: {
     index: true,
     follow: true,

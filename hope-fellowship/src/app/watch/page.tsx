@@ -34,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       : {
           title: baseTitle,
           description: baseDescription,
+          images: ["/opengraph-image.jpg"],
         },
   };
 }

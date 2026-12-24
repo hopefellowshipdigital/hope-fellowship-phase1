@@ -13,7 +13,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { getWatchPageData } from "@/lib/youtube/watch-data";
 
 export const metadata: Metadata = {
-  title: "Home",
+  title: { absolute: "Hope Fellowship Church | Kingston, Jamaica" },
 };
 
 export default async function HomePage() {
